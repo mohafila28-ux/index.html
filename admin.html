@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة إدارة فندق النخبة</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .admin-page{max-width:1100px;margin:45px auto;padding:20px}
+    .admin-header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:30px}
+    .admin-panel{background:#fff;padding:25px;border-radius:14px;margin-bottom:25px;box-shadow:0 5px 25px #00000012}
+    .admin-panel h2{margin-top:0;color:#173c32}
+    .admin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+    .admin-form input,.admin-form textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:8px;font:inherit}
+    .admin-form textarea{grid-column:1/-1}
+    .admin-btn{border:0;padding:12px 20px;border-radius:8px;background:#b99a5b;color:white;cursor:pointer;font:inherit}
+    .admin-btn.danger{background:#a33}
+    .admin-btn.secondary{background:#173c32}
+    .admin-room{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:15px 0;border-bottom:1px solid #eee;flex-wrap:wrap}
+    .admin-room p{margin:5px 0;color:#777}
+    .admin-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .empty-message{color:#777;text-align:center;padding:20px}
+    @media(max-width:600px){.admin-form{grid-template-columns:1fr}.admin-form textarea{grid-column:auto}.admin-panel{padding:17px}}
+  </style>
+</head>
+<body>
+  <main class="admin-page">
+    <header class="admin-header">
+      <div>
+        <h1>لوحة إدارة فندق النخبة</h1>
+        <p>إدارة الغرف وطلبات الحجز</p>
+      </div>
+      <a href="index.html" class="admin-btn secondary">العودة للموقع</a>
+    </header>
+
+    <section class="admin-panel">
+      <h2 id="formTitle">إضافة غرفة جديدة</h2>
+      <form id="roomForm" class="admin-form">
+        <input id="roomName" type="text" placeholder="اسم الغرفة" required>
+        <input id="roomPrice" type="number" min="1" placeholder="السعر بالدينار الجزائري" required>
+        <input id="roomImage" type="url" placeholder="رابط صورة الغرفة">
+        <textarea id="roomDescription" rows="3" placeholder="وصف الغرفة"></textarea>
+        <button class="admin-btn" type="submit" id="saveRoom">إضافة الغرفة</button>
+        <button class="admin-btn secondary" type="button" id="cancelEdit" hidden>إلغاء التعديل</button>
+      </form>
+    </section>
+
+    <section class="admin-panel">
+      <h2>الغرف الحالية</h2>
+      <div id="adminRooms"></div>
+    </section>
+
+    <section class="admin-panel">
+      <h2>طلبات الحجز</h2>
+      <div id="adminBookings"></div>
+    </section>
+  </main>
+
+  <script>
+    const defaultRooms = [
+      {id:1,name:"الغرفة الكلاسيكية",price:8000,image:"",description:"غرفة مريحة بإطلالة جميلة."},
+      {id:2,name:"الجناح التنفيذي",price:14000,image:"",description:"جناح فاخر بمساحة واسعة."},
+      {id:3,name:"الجناح العائلي",price:18000,image:"",description:"مساحة مناسبة للعائلات."}
+    ];
+
+    let rooms = JSON.parse(localStorage.getItem("eliteRooms") || "null") || defaultRooms;
+    let bookings = JSON.parse(localStorage.getItem("eliteBookings") || "[]");
+    let editingId = null;
+
+    const roomForm = document.getElementById("roomForm");
+    const adminRooms = document.getElementById("adminRooms");
+    const adminBookings = document.getElementById("adminBookings");
+
+    function saveData(){
+      localStorage.setItem("eliteRooms", JSON.stringify(rooms));
+    }
+
+    function safeText(value){
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+      }[char]));
+    }
+
+    function renderRooms(){
+      if(!rooms.length){
+        adminRooms.innerHTML = '<p class="empty-message">لا توجد غرف حالياً.</p>';
+        return;
+      }
+
+      adminRooms.innerHTML = rooms.map(room => `
+        <div class="admin-room">
+          <div>
+            <strong>${safeText(room.name)}</strong>
+            <p>${Number(room.price).toLocaleString("ar-DZ")} دج لليلة</p>
+            <p>${safeText(room.description)}</p>
+          </div>
+          <div class="admin-actions">
+            <button class="admin-btn secondary" onclick="editRoom(${Number(room.id)})">تعديل</button>
+            <button class="admin-btn danger" onclick="deleteRoom(${Number(room.id)})">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderBookings(){
+      if(!bookings.length){
+        adminBookings.innerHTML = '<p class="empty-message">لا توجد طلبات حجز مسجلة على هذا المتصفح.</p>';
+        return;
+      }
+
+      adminBookings.innerHTML = bookings.map(booking => `
+        <div class="admin-room">
+          <div>
+            <strong>${safeText(booking.name || "بدون اسم")}</strong>
+            <p>الوصول: ${safeText(booking.checkin || "-")} | المغادرة: ${safeText(booking.checkout || "-")}</p>
+            <p>عدد الأشخاص: ${safeText(booking.guests || "-")}</p>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    roomForm.addEventListener("submit", function(event){
+      event.preventDefault();
+
+      const room = {
+        id: editingId || Date.now(),
+        name: document.getElementById("roomName").value.trim(),
+        price: Number(document.getElementById("roomPrice").value),
+        image: document.getElementById("roomImage").value.trim(),
+        description: document.getElementById("roomDescription").value.trim()
+      };
+
+      if(!room.name || room.price <= 0){
+        alert("يرجى إدخال اسم الغرفة وسعر صحيح.");
+        return;
+      }
+
+      if(editingId){
+        rooms = rooms.map(item => item.id === editingId ? room : item);
+      }else{
+        rooms.push(room);
+      }
+
+      saveData();
+      roomForm.reset();
+      editingId = null;
+      document.getElementById("formTitle").textContent = "إضافة غرفة جديدة";
+      document.getElementById("saveRoom").textContent = "إضافة الغرفة";
+      document.getElementById("cancelEdit").hidden = true;
+      renderRooms();
+      alert("تم حفظ الغرفة.");
+    });
+
+    function editRoom(id){
+      const room = rooms.find(item => item.id === id);
+      if(!room) return;
+
+      editingId = id;
+      document.getElementById("roomName").value = room.name;
+      document.getElementById("roomPrice").value = room.price;
+      document.getElementById("roomImage").value = room.image || "";
+      document.getElementById("roomDescription").value = room.description || "";
+      document.getElementById("formTitle").textContent = "تعديل الغرفة";
+      document.getElementById("saveRoom").textContent = "حفظ التعديلات";
+      document.getElementById("cancelEdit").hidden = false;
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    function deleteRoom(id){
+      if(!confirm("هل تريد حذف هذه الغرفة؟")) return;
+      rooms = rooms.filter(room => room.id !== id);
+      saveData();
+      renderRooms();
+    }
+
+    document.getElementById("cancelEdit").addEventListener("click", function(){
+      editingId = null;
+      roomForm.reset();
+      document.getElementById("formTitle").textContent = "إضافة غرفة جديدة";
+      document.getElementById("saveRoom").textContent = "إضافة الغرفة";
+      this.hidden = true;
+    });
+
+    renderRooms();
+    renderBookings();
+  </script>
+</body>
+</html>
