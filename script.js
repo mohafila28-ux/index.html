@@ -1,174 +1,149 @@
+// إعداد اتصال الموقع بمشروع Supabase
+const SUPABASE_URL = "https://dvmgaanyxjkzevjiljip.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_UVTrhOZfE5WBAwSvEDN9rw_EP-nTJlW";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-const defaultRooms = [
-  {
-    id: 1,
-    name: "الغرفة الكلاسيكية",
-    desc: "مساحة مريحة بإضاءة هادئة وتجهيزات أساسية لإقامة ممتعة.",
-    price: "ابتداءً من 8,000 دج",
-    capacity: "شخصان",
-    image: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1000&q=85"
-  },
-  {
-    id: 2,
-    name: "الجناح التنفيذي",
-    desc: "مساحة أوسع بتفاصيل أنيقة تناسب الإقامات المميزة ورحلات العمل.",
-    price: "ابتداءً من 14,000 دج",
-    capacity: "شخصان",
-    image: "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=85"
-  },
-  {
-    id: 3,
-    name: "الجناح العائلي",
-    desc: "خيار عملي للعائلة، يجمع الراحة والخصوصية في مساحة واحدة.",
-    price: "ابتداءً من 18,000 دج",
-    capacity: "4 أشخاص",
-    image: "https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=1000&q=85"
-  }
-];
+let availableRooms = [];
 
-// جلب الغرف المحفوظة
-function getRooms() {
-  try {
-    return JSON.parse(localStorage.getItem("eliteRooms")) || defaultRooms;
-  } catch {
-    return defaultRooms;
-  }
-}
-
-// حماية النصوص المعروضة
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[char]));
 }
 
-// عرض الغرف
-function renderRooms() {
+function formatPrice(value) {
+  return Number(value).toLocaleString("ar-DZ") + " دج";
+}
+
+async function loadRooms() {
   const grid = document.getElementById("roomGrid");
+  const roomSelect = document.getElementById("bookingRoom");
+  const { data, error } = await supabaseClient
+    .from("rooms")
+    .select("id,name,description,price_per_night,max_guests,image_url,is_active")
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true });
 
-  if (!grid) return;
+  if (error) {
+    grid.innerHTML = '<p class="empty-message">تعذر تحميل الغرف حالياً. يرجى المحاولة لاحقاً.</p>';
+    roomSelect.innerHTML = '<option value="">تعذر تحميل الغرف</option>';
+    document.getElementById("bookingSubmit").disabled = true;
+    document.getElementById("bookingMessage").textContent = "تعذر الاتصال ببيانات الغرف. يرجى المحاولة لاحقاً.";
+    console.error("Rooms load error:", error);
+    return;
+  }
 
-  grid.innerHTML = getRooms().map(room => `
+  availableRooms = data || [];
+  if (!availableRooms.length) {
+    grid.innerHTML = '<p class="empty-message">لا توجد غرف متاحة للحجز حالياً.</p>';
+    roomSelect.innerHTML = '<option value="">لا توجد غرف متاحة</option>';
+    document.getElementById("bookingSubmit").disabled = true;
+    return;
+  }
+
+  roomSelect.innerHTML = '<option value="">اختر الغرفة</option>' + availableRooms.map(room =>
+    '<option value="' + escapeHTML(room.id) + '">' +
+    escapeHTML(room.name) + ' — ' + formatPrice(room.price_per_night) + ' لليلة</option>'
+  ).join("");
+
+  grid.innerHTML = availableRooms.map(room => `
     <article class="room-card">
-
-      <img
-        src="${escapeHTML(room.image)}"
-        alt="${escapeHTML(room.name)}"
-      >
-
+      <img src="${escapeHTML(room.image_url || "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1000&q=85")}" alt="${escapeHTML(room.name)}">
       <div class="room-card-body">
-
         <h3>${escapeHTML(room.name)}</h3>
-
-        <p>${escapeHTML(room.desc)}</p>
-
+        <p>${escapeHTML(room.description || "")}</p>
         <div class="room-meta">
-
-          <span>${escapeHTML(room.capacity)}</span>
-
-          <b>${escapeHTML(room.price)}</b>
-
-          <button
-            type="button"
-            onclick="document.getElementById('booking').scrollIntoView({behavior:'smooth'})"
-          >
-            اطلب الحجز ←
-          </button>
-
+          <span>حتى ${Number(room.max_guests)} أشخاص</span>
+          <b>${formatPrice(room.price_per_night)} / ليلة</b>
+          <button type="button" data-room-id="${escapeHTML(room.id)}">اطلب الحجز ←</button>
         </div>
-
       </div>
     </article>
   `).join("");
+
+  grid.querySelectorAll("[data-room-id]").forEach(button => {
+    button.addEventListener("click", () => {
+      roomSelect.value = button.dataset.roomId;
+      document.getElementById("booking").scrollIntoView({ behavior: "smooth" });
+    });
+  });
 }
 
 // قائمة الهاتف
 const menuToggle = document.getElementById("menuToggle");
 const mainNav = document.getElementById("mainNav");
-
 if (menuToggle && mainNav) {
-  menuToggle.addEventListener("click", () => {
-    mainNav.classList.toggle("open");
-  });
+  menuToggle.addEventListener("click", () => mainNav.classList.toggle("open"));
 }
-
 document.querySelectorAll("#mainNav a").forEach(link => {
-  link.addEventListener("click", () => {
-    mainNav.classList.remove("open");
-  });
+  link.addEventListener("click", () => mainNav.classList.remove("open"));
 });
 
-// نموذج طلب الحجز
+// إرسال الحجز إلى وظيفة قاعدة البيانات؛ السعر يُحسب داخل Supabase
 const bookingForm = document.getElementById("bookingForm");
-
 if (bookingForm) {
-
-  bookingForm.addEventListener("submit", event => {
-
+  bookingForm.addEventListener("submit", async event => {
     event.preventDefault();
-
-    const data = Object.fromEntries(
-      new FormData(bookingForm).entries()
-    );
-
-    const arrival = new Date(data.arrival + "T00:00:00");
-    const departure = new Date(data.departure + "T00:00:00");
-
     const message = document.getElementById("bookingMessage");
+    const submitButton = document.getElementById("bookingSubmit");
+    const formData = new FormData(bookingForm);
+    const selectedRoom = availableRooms.find(room => room.id === formData.get("room_id"));
 
+    const arrival = formData.get("arrival");
+    const departure = formData.get("departure");
+    if (!selectedRoom) {
+      message.textContent = "يرجى اختيار غرفة متاحة.";
+      return;
+    }
     if (departure <= arrival) {
-      message.textContent =
-        "يرجى اختيار تاريخ مغادرة بعد تاريخ الوصول.";
+      message.textContent = "يرجى اختيار تاريخ مغادرة بعد تاريخ الوصول.";
       return;
     }
 
-    // حفظ الطلب في المتصفح للتجربة
-    const bookings = JSON.parse(
-      localStorage.getItem("eliteBookings") || "[]"
-    );
+    submitButton.disabled = true;
+    submitButton.textContent = "جارٍ إرسال طلبك...";
+    message.textContent = "يرجى الانتظار، يتم تسجيل طلب الحجز.";
 
-    bookings.push({
-      ...data,
-      createdAt: new Date().toISOString(),
-      status: "طلب جديد"
+    const { data, error } = await supabaseClient.rpc("create_hotel_booking", {
+      p_room_id: selectedRoom.id,
+      p_guest_name: String(formData.get("guest")).trim(),
+      p_phone: String(formData.get("phone")).trim(),
+      p_email: String(formData.get("email") || "").trim() || null,
+      p_check_in: arrival,
+      p_check_out: departure,
+      p_guests: Number(formData.get("guests"))
     });
 
-    localStorage.setItem(
-      "eliteBookings",
-      JSON.stringify(bookings)
-    );
+    submitButton.disabled = false;
+    submitButton.textContent = "إرسال طلب الحجز";
 
-    // رسالة واتساب
-    const whatsappNumber = "213000000000";
+    if (error) {
+      console.error("Booking error:", error);
+      message.textContent = "لم نتمكن من تسجيل الحجز: " + error.message;
+      return;
+    }
 
-    const whatsappMessage =
-      `السلام عليكم، أريد الاستفسار عن حجز في فندق النخبة.\n` +
-      `الاسم: ${data.guest}\n` +
-      `الوصول: ${data.arrival}\n` +
-      `المغادرة: ${data.departure}\n` +
-      `عدد الأشخاص: ${data.guests}`;
+    const booking = Array.isArray(data) ? data[0] : data;
+    if (!booking || !booking.booking_id || !booking.receipt_token) {
+      message.textContent = "تم إرسال الطلب لكن لم نستلم بيانات التأكيد. يرجى التواصل مع الفندق.";
+      return;
+    }
 
-    const whatsappURL =
-      `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`;
+    // حفظ رمز الوصول محلياً لهذه الجلسة فقط لاستخدامه في خطوة رفع الوصل لاحقاً
+    sessionStorage.setItem("elitePendingBooking", JSON.stringify({
+      bookingId: booking.booking_id,
+      receiptToken: booking.receipt_token
+    }));
 
     message.textContent =
-      "تم تسجيل الطلب التجريبي. سيتم فتح واتساب لإرساله للفندق.";
-
-    window.open(whatsappURL, "_blank");
-
+      "تم تسجيل طلبك بنجاح. رقم الحجز: " + booking.booking_id +
+      ". المبلغ الإجمالي: " + formatPrice(booking.total_amount) +
+      ". سنجهّز الآن خطوة رفع وصل الدفع.";
+    bookingForm.reset();
   });
 }
 
-// السنة الحالية
 const year = document.getElementById("year");
+if (year) year.textContent = new Date().getFullYear();
 
-if (year) {
-  year.textContent = new Date().getFullYear();
-}
-
-// تشغيل الموقع
-renderRooms();
+loadRooms();
