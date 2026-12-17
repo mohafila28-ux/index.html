@@ -46,6 +46,16 @@
     <button class="btn btn-dark" type="submit" id="bookingSubmit">إرسال طلب الحجز</button>
   </form>
   <p class="form-hint" id="bookingMessage" role="status" aria-live="polite">اختر الغرفة والتواريخ لإرسال طلب الحجز.</p>
+  <div class="receipt-upload-section" id="receiptUploadSection" hidden>
+    <h3>إرفاق وصل الدفع</h3>
+    <p>بعد تحويل المبلغ عبر بريدي موب، اختر صورة الوصل لإرسالها إلى إدارة الفندق.</p>
+    <form id="receiptForm" class="receipt-form">
+      <label for="paymentReceipt">صورة وصل الدفع (JPG أو PNG أو WEBP، بحد أقصى 5 ميغابايت)</label>
+      <input id="paymentReceipt" type="file" accept="image/jpeg,image/png,image/webp" required>
+      <button class="btn btn-dark" type="submit" id="receiptSubmit">إرسال وصل الدفع</button>
+    </form>
+    <p class="form-hint" id="receiptMessage" role="status" aria-live="polite">اختر صورة الوصل ثم اضغط إرسال.</p>
+  </div>
 </section>
 <section class="section intro-section" id="experience">
   <div class="section-kicker">أهلاً بك في عالم من الراحة ✦</div>
