@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -7,297 +6,72 @@
   <meta name="theme-color" content="#10251f">
   <meta name="description" content="اكتشف تجربة إقامة راقية في فندق النخبة">
   <title>فندق النخبة | إقامة تليق بك</title>
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-
   <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-
-<div class="announcement">
-  مرحباً بكم في فندق النخبة — راحتكم تبدأ من هنا
-</div>
-
+<div class="announcement">مرحباً بكم في فندق النخبة — راحتكم تبدأ من هنا</div>
 <header class="site-header">
-
-  <a class="brand" href="#home">
-    <span class="brand-mark">ن</span>
-    <span>
-      <strong>فندق النخبة</strong>
-      <small>ELITE HOTEL</small>
-    </span>
-  </a>
-
-  <button class="menu-toggle" id="menuToggle">☰</button>
-
+  <a class="brand" href="#home"><span class="brand-mark">ن</span><span><strong>فندق النخبة</strong><small>ELITE HOTEL</small></span></a>
+  <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة">☰</button>
   <nav id="mainNav">
-    <a href="#home">الرئيسية</a>
-    <a href="#rooms">الغرف والأجنحة</a>
-    <a href="#experience">تجربتنا</a>
-    <a href="#gallery">المعرض</a>
-    <a href="#contact">اتصل بنا</a>
+    <a href="#home">الرئيسية</a><a href="#rooms">الغرف والأجنحة</a><a href="#experience">تجربتنا</a><a href="#gallery">المعرض</a><a href="#contact">اتصل بنا</a>
   </nav>
-
   <a class="header-cta" href="#booking">اطلب الحجز ↗</a>
-
 </header>
-
 <main>
-
 <section class="hero" id="home">
-  <div class="hero-image"></div>
-  <div class="hero-shade"></div>
-
+  <div class="hero-image"></div><div class="hero-shade"></div>
   <div class="hero-content">
     <p class="eyebrow">ضيافة استثنائية • تفاصيل تصنع الفرق</p>
-
-    <h1>
-      إقامة هادئة،
-      <br>
-      <em>وذكريات لا تُنسى.</em>
-    </h1>
-
-    <p class="hero-copy">
-      اكتشف مزيجاً من الراحة والأناقة وحسن الضيافة،
-      في مساحة صُممت لتكون إقامتك أجمل.
-    </p>
-
-    <div class="hero-actions">
-      <a class="btn btn-gold" href="#booking">اكتشف تجربة الإقامة</a>
-      <a class="text-link" href="#rooms">استكشف الغرف</a>
-    </div>
+    <h1>إقامة هادئة،<br><em>وذكريات لا تُنسى.</em></h1>
+    <p class="hero-copy">اكتشف مزيجاً من الراحة والأناقة وحسن الضيافة، في مساحة صُممت لتكون إقامتك أجمل.</p>
+    <div class="hero-actions"><a class="btn btn-gold" href="#booking">اكتشف تجربة الإقامة</a><a class="text-link" href="#rooms">استكشف الغرف</a></div>
   </div>
-
-  <div class="hero-note">
-    <b>01</b>
-    <span>تجربة ضيافة<br>بلمسة مختلفة</span>
-  </div>
-
-  <div class="hero-bottom">
-    الفخامة في التفاصيل الصغيرة ✦ الراحة في كل لحظة
-  </div>
+  <div class="hero-note"><b>01</b><span>تجربة ضيافة<br>بلمسة مختلفة</span></div>
+  <div class="hero-bottom">الفخامة في التفاصيل الصغيرة ✦ الراحة في كل لحظة</div>
 </section>
-
 <section class="booking-strip" id="booking">
-
-  <div class="booking-intro">
-    <span class="eyebrow dark">خطوتك الأولى نحو الراحة</span>
-    <h2>خطط لإقامتك</h2>
-  </div>
-
+  <div class="booking-intro"><span class="eyebrow dark">خطوتك الأولى نحو الراحة</span><h2>خطط لإقامتك</h2></div>
   <form id="bookingForm" class="booking-form">
-
-    <label>
-      الاسم الكامل
-      <input name="guest" required placeholder="اسمك الكامل">
-    </label>
-
-    <label>
-      تاريخ الوصول
-      <input name="arrival" type="date" required>
-    </label>
-
-    <label>
-      تاريخ المغادرة
-      <input name="departure" type="date" required>
-    </label>
-
-    <label>
-      عدد الأشخاص
-      <select name="guests">
-        <option>1</option>
-        <option selected>2</option>
-        <option>3</option>
-        <option>4</option>
-        <option>5+</option>
-      </select>
-    </label>
-
-    <button class="btn btn-dark" type="submit">
-      إرسال طلب الحجز
-    </button>
-
+    <label>الاسم الكامل<input name="guest" required maxlength="120" placeholder="اسمك الكامل"></label>
+    <label>رقم الهاتف<input name="phone" type="tel" required maxlength="30" placeholder="05 أو 06 أو 07"></label>
+    <label>البريد الإلكتروني (اختياري)<input name="email" type="email" maxlength="254" placeholder="name@example.com"></label>
+    <label>الغرفة<select name="room_id" id="bookingRoom" required><option value="">جارٍ تحميل الغرف...</option></select></label>
+    <label>تاريخ الوصول<input name="arrival" type="date" required></label>
+    <label>تاريخ المغادرة<input name="departure" type="date" required></label>
+    <label>عدد الأشخاص<select name="guests" required><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+    <button class="btn btn-dark" type="submit" id="bookingSubmit">إرسال طلب الحجز</button>
   </form>
-
-  <p class="form-hint" id="bookingMessage">
-    هذا نموذج طلب حجز مبدئي؛ سيتم تأكيد التوفر والسعر بالتواصل مع الفندق.
-  </p>
-
+  <p class="form-hint" id="bookingMessage" role="status" aria-live="polite">اختر الغرفة والتواريخ لإرسال طلب الحجز.</p>
 </section>
-
 <section class="section intro-section" id="experience">
-
   <div class="section-kicker">أهلاً بك في عالم من الراحة ✦</div>
-
-  <div class="intro-grid">
-
-    <div>
-      <h2 class="display-title">
-        ليس مجرد مكان
-        <br>
-        للمبيت، بل <em>تجربة.</em>
-      </h2>
-    </div>
-
-    <div class="intro-text">
-      <p>
-        في فندق النخبة، نؤمن أن الإقامة الجميلة تبدأ بالترحيب الصادق،
-        وتكتمل بالاهتمام بكل تفصيل. من لحظة وصولك حتى آخر لحظة من مغادرتك،
-        نسعى لتكون تجربتك مريحة وسلسة.
-      </p>
-
-      <a class="under-link" href="#contact">تعرف علينا أكثر ←</a>
-    </div>
-
-  </div>
-
-  <div class="stats-row">
-    <div><b>24/7</b><span>استقبال وخدمة</span></div>
-    <div><b>راحة</b><span>في كل التفاصيل</span></div>
-    <div><b>مميز</b><span>اهتمام بضيوفنا</span></div>
-  </div>
-
+  <div class="intro-grid"><div><h2 class="display-title">ليس مجرد مكان<br>للمبيت، بل <em>تجربة.</em></h2></div><div class="intro-text"><p>في فندق النخبة، نؤمن أن الإقامة الجميلة تبدأ بالترحيب الصادق، وتكتمل بالاهتمام بكل تفصيل. من لحظة وصولك حتى آخر لحظة من مغادرتك، نسعى لتكون تجربتك مريحة وسلسة.</p><a class="under-link" href="#contact">تعرف علينا أكثر ←</a></div></div>
+  <div class="stats-row"><div><b>24/7</b><span>استقبال وخدمة</span></div><div><b>راحة</b><span>في كل التفاصيل</span></div><div><b>مميز</b><span>اهتمام بضيوفنا</span></div></div>
 </section>
-
 <section class="section rooms-section" id="rooms">
-
-  <div class="section-heading">
-    <div>
-      <span class="eyebrow dark">اختر ما يناسبك</span>
-      <h2 class="display-title">غرف وأجنحة <em>للراحة</em></h2>
-    </div>
-
-    <p>
-      مساحات أنيقة، أجواء هادئة، وتفاصيل تمنحك
-      إحساس البيت مع رفاهية الفندق.
-    </p>
-  </div>
-
+  <div class="section-heading"><div><span class="eyebrow dark">اختر ما يناسبك</span><h2 class="display-title">غرف وأجنحة <em>للراحة</em></h2></div><p>مساحات أنيقة، أجواء هادئة، وتفاصيل تمنحك إحساس البيت مع رفاهية الفندق.</p></div>
   <div class="room-grid" id="roomGrid"></div>
-
 </section>
-
-<section class="experience-banner">
-
-  <div class="banner-photo"></div>
-  <div class="banner-overlay"></div>
-
-  <div class="banner-copy">
-    <span class="eyebrow">لحظات تستحق أن تعاش</span>
-
-    <h2>كل تفصيل<br>يحكي <em>حكاية ضيافة.</em></h2>
-
-    <p>
-      من الأجواء الهادئة إلى الخدمة الودودة،
-      نعتني بالتفاصيل لتستمتع بوقتك.
-    </p>
-
-    <a class="btn btn-gold" href="#booking">اطلب إقامتك الآن</a>
-  </div>
-
-</section>
-
+<section class="experience-banner"><div class="banner-photo"></div><div class="banner-overlay"></div><div class="banner-copy"><span class="eyebrow">لحظات تستحق أن تعاش</span><h2>كل تفصيل<br>يحكي <em>حكاية ضيافة.</em></h2><p>من الأجواء الهادئة إلى الخدمة الودودة، نعتني بالتفاصيل لتستمتع بوقتك.</p><a class="btn btn-gold" href="#booking">اطلب إقامتك الآن</a></div></section>
 <section class="section services-section">
-
-  <div class="section-heading">
-    <div>
-      <span class="eyebrow dark">كل ما تحتاجه وأكثر</span>
-      <h2 class="display-title">خدمات <em>تجعل الفرق</em></h2>
-    </div>
-
-    <p>خدمات أساسية ومرافق مريحة لتكون إقامتك أكثر سهولة.</p>
-  </div>
-
-  <div class="service-grid">
-
-    <article>
-      <span>✧</span>
-      <h3>استقبال على مدار الساعة</h3>
-      <p>فريقنا جاهز لمساعدتك في أي وقت.</p>
-    </article>
-
-    <article>
-      <span>⌂</span>
-      <h3>أجواء مريحة</h3>
-      <p>مساحات مصممة للهدوء والاسترخاء.</p>
-    </article>
-
-    <article>
-      <span>♨</span>
-      <h3>مطعم وخيارات طعام</h3>
-      <p>خيارات متنوعة حسب خدمات الفندق.</p>
-    </article>
-
-    <article>
-      <span>⌖</span>
-      <h3>موقع يسهل الوصول إليه</h3>
-      <p>تواصل معنا لمعرفة الموقع وطريقة الوصول.</p>
-    </article>
-
-  </div>
-
+  <div class="section-heading"><div><span class="eyebrow dark">كل ما تحتاجه وأكثر</span><h2 class="display-title">خدمات <em>تجعل الفرق</em></h2></div><p>خدمات أساسية ومرافق مريحة لتكون إقامتك أكثر سهولة.</p></div>
+  <div class="service-grid"><article><span>✧</span><h3>استقبال على مدار الساعة</h3><p>فريقنا جاهز لمساعدتك في أي وقت.</p></article><article><span>⌂</span><h3>أجواء مريحة</h3><p>مساحات مصممة للهدوء والاسترخاء.</p></article><article><span>♨</span><h3>مطعم وخيارات طعام</h3><p>خيارات متنوعة حسب خدمات الفندق.</p></article><article><span>⌖</span><h3>موقع يسهل الوصول إليه</h3><p>تواصل معنا لمعرفة الموقع وطريقة الوصول.</p></article></div>
 </section>
-
 <section class="section gallery-section" id="gallery">
-
-  <div class="section-heading">
-    <div>
-      <span class="eyebrow dark">لمحة من المكان</span>
-      <h2 class="display-title">اكتشف <em>الأجواء</em></h2>
-    </div>
-
-    <p>صور مختارة تعطيك فكرة عن الأجواء والمساحات.</p>
-  </div>
-
-  <div class="gallery-grid">
-    <img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1000&q=85" alt="غرفة فندقية">
-    <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1000&q=85" alt="واجهة الفندق">
-    <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1000&q=85" alt="مطعم الفندق">
-    <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1000&q=85" alt="مسبح الفندق">
-  </div>
-
+  <div class="section-heading"><div><span class="eyebrow dark">لمحة من المكان</span><h2 class="display-title">اكتشف <em>الأجواء</em></h2></div><p>صور مختارة تعطيك فكرة عن الأجواء والمساحات.</p></div>
+  <div class="gallery-grid"><img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1000&q=85" alt="غرفة فندقية"><img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1000&q=85" alt="واجهة الفندق"><img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1000&q=85" alt="مطعم الفندق"><img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1000&q=85" alt="مسبح الفندق"></div>
 </section>
-
 <section class="contact-section" id="contact">
-
-  <div>
-    <span class="eyebrow">نحن هنا لمساعدتك</span>
-    <h2>رحلتك تبدأ<br><em>برسالة.</em></h2>
-    <p>للاستفسار عن الأسعار والتوفر أو لطلب حجز، تواصل معنا مباشرة.</p>
-  </div>
-
-  <div class="contact-card">
-    <span>الحجوزات والاستفسارات</span>
-    <b dir="ltr">+213 000 00 00 00</b>
-
-    <a class="btn btn-gold" href="https://wa.me/213000000000" target="_blank">
-      تواصل عبر واتساب
-    </a>
-
-    <small>استبدل الرقم برقم الفندق قبل نشر الموقع.</small>
-  </div>
-
+  <div><span class="eyebrow">نحن هنا لمساعدتك</span><h2>رحلتك تبدأ<br><em>برسالة.</em></h2><p>للاستفسار عن الأسعار والتوفر أو لطلب حجز، تواصل معنا مباشرة.</p></div>
+  <div class="contact-card"><span>الحجوزات والاستفسارات</span><b dir="ltr">+213 000 00 00 00</b><a class="btn btn-gold" href="https://wa.me/213000000000" target="_blank" rel="noopener">تواصل عبر واتساب</a><small>استبدل الرقم برقم الفندق قبل نشر الموقع.</small></div>
 </section>
-
 </main>
-
-<footer>
-  <a class="brand footer-brand" href="#home">
-    <span class="brand-mark">ن</span>
-    <span><strong>فندق النخبة</strong><small>ELITE HOTEL</small></span>
-  </a>
-
-  <p>ضيافة تليق بك، وراحة تتذكرها.</p>
-
-  <span>© <span id="year"></span> فندق النخبة — جميع الحقوق محفوظة</span>
-
-  <a href="admin.html" class="admin-link">دخول المدير</a>
-</footer>
-
+<footer><a class="brand footer-brand" href="#home"><span class="brand-mark">ن</span><span><strong>فندق النخبة</strong><small>ELITE HOTEL</small></span></a><p>ضيافة تليق بك، وراحة تتذكرها.</p><span>© <span id="year"></span> فندق النخبة — جميع الحقوق محفوظة</span><a href="admin.html" class="admin-link">دخول المدير</a></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="script.js"></script>
-
 </body>
 </html>
