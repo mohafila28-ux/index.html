@@ -136,10 +136,98 @@ if (bookingForm) {
     }));
 
     message.textContent =
-      "تم تسجيل طلبك بنجاح. رقم الحجز: " + booking.booking_id +
-      ". المبلغ الإجمالي: " + formatPrice(booking.total_amount) +
-      ". سنجهّز الآن خطوة رفع وصل الدفع.";
+      "تم تسجيل طلبك بنجاح. المبلغ الإجمالي: " + formatPrice(booking.total_amount) +
+      ". أرفق وصل الدفع لإكمال الطلب.";
     bookingForm.reset();
+    const receiptSection = document.getElementById("receiptUploadSection");
+    if (receiptSection) {
+      receiptSection.hidden = false;
+      receiptSection.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  });
+}
+
+// استعادة خطوة رفع الوصل إذا أعاد الزائر تحميل الصفحة بعد الحجز
+function revealReceiptUpload() {
+  const saved = sessionStorage.getItem("elitePendingBooking");
+  const section = document.getElementById("receiptUploadSection");
+  if (saved && section) section.hidden = false;
+}
+revealReceiptUpload();
+
+// رفع وصل الدفع الخاص بالحجز الحالي
+const receiptForm = document.getElementById("receiptForm");
+if (receiptForm) {
+  receiptForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const status = document.getElementById("receiptMessage");
+    const submit = document.getElementById("receiptSubmit");
+    const fileInput = document.getElementById("paymentReceipt");
+    const file = fileInput.files && fileInput.files[0];
+
+    let pending;
+    try {
+      pending = JSON.parse(sessionStorage.getItem("elitePendingBooking") || "null");
+    } catch (_) {
+      pending = null;
+    }
+
+    if (!pending || !pending.receiptToken) {
+      status.textContent = "لم نعثر على حجز قيد الدفع في هذه الجلسة. يرجى إرسال طلب الحجز من جديد.";
+      return;
+    }
+    if (!file) {
+      status.textContent = "يرجى اختيار صورة وصل الدفع.";
+      return;
+    }
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowedTypes.includes(file.type)) {
+      status.textContent = "الصيغ المسموحة: JPG أو PNG أو WEBP.";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      status.textContent = "حجم الصورة يجب ألا يتجاوز 5 ميغابايت.";
+      return;
+    }
+
+    const extension = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
+    const receiptPath = pending.receiptToken + "/" + crypto.randomUUID() + "." + extension;
+    submit.disabled = true;
+    submit.textContent = "جارٍ رفع الوصل...";
+    status.textContent = "يرجى الانتظار، يتم رفع صورة الوصل بأمان.";
+
+    const { error: uploadError } = await supabaseClient.storage
+      .from("hotel-payment-receipts")
+      .upload(receiptPath, file, { contentType: file.type, upsert: false });
+
+    if (uploadError) {
+      console.error("Receipt upload error:", uploadError);
+      status.textContent = "تعذر رفع الوصل: " + uploadError.message;
+      submit.disabled = false;
+      submit.textContent = "إرسال وصل الدفع";
+      return;
+    }
+
+    status.textContent = "تم رفع الصورة. جارٍ تسجيل عملية الدفع...";
+    const { data: paymentId, error: paymentError } = await supabaseClient.rpc("submit_hotel_payment", {
+      p_receipt_token: pending.receiptToken,
+      p_receipt_path: receiptPath
+    });
+
+    submit.disabled = false;
+    submit.textContent = "إرسال وصل الدفع";
+
+    if (paymentError) {
+      console.error("Payment submission error:", paymentError);
+      status.textContent = "تم رفع الصورة لكن تعذر تسجيل الدفع: " + paymentError.message +
+        ". لا تعاود الحجز؛ تواصل مع الفندق واحتفظ بهذه الصفحة.";
+      return;
+    }
+
+    status.textContent = "تم استلام وصل الدفع بنجاح. سيقوم الفندق بمراجعته وتأكيد الحجز.";
+    receiptForm.reset();
+    sessionStorage.removeItem("elitePendingBooking");
+    document.getElementById("receiptUploadSection").hidden = true;
   });
 }
 
