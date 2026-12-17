@@ -1,189 +1,180 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>لوحة إدارة فندق النخبة</title>
+  <title>إدارة فندق النخبة</title>
   <link rel="stylesheet" href="style.css">
   <style>
-    .admin-page{max-width:1100px;margin:45px auto;padding:20px}
-    .admin-header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:30px}
-    .admin-panel{background:#fff;padding:25px;border-radius:14px;margin-bottom:25px;box-shadow:0 5px 25px #00000012}
-    .admin-panel h2{margin-top:0;color:#173c32}
-    .admin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
-    .admin-form input,.admin-form textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:8px;font:inherit}
-    .admin-form textarea{grid-column:1/-1}
-    .admin-btn{border:0;padding:12px 20px;border-radius:8px;background:#b99a5b;color:white;cursor:pointer;font:inherit}
-    .admin-btn.danger{background:#a33}
-    .admin-btn.secondary{background:#173c32}
-    .admin-room{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:15px 0;border-bottom:1px solid #eee;flex-wrap:wrap}
-    .admin-room p{margin:5px 0;color:#777}
-    .admin-actions{display:flex;gap:8px;flex-wrap:wrap}
-    .empty-message{color:#777;text-align:center;padding:20px}
-    @media(max-width:600px){.admin-form{grid-template-columns:1fr}.admin-form textarea{grid-column:auto}.admin-panel{padding:17px}}
+    .admin-page{max-width:1100px;margin:35px auto;padding:18px}
+    .admin-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+    .admin-panel{background:#fff;color:#173c32;padding:22px;border-radius:14px;margin:18px 0;box-shadow:0 5px 25px #00000012}
+    .admin-panel h2{margin-top:0}
+    .admin-login{max-width:480px;margin:45px auto}
+    .admin-login input{display:block;width:100%;box-sizing:border-box;padding:13px;margin:12px 0;border:1px solid #ddd;border-radius:8px;font:inherit}
+    .admin-btn{border:0;border-radius:8px;padding:11px 18px;background:#173c32;color:#fff;font:inherit;cursor:pointer}
+    .admin-btn.gold{background:#b99a5b}
+    .admin-btn:disabled{opacity:.6;cursor:wait}
+    .booking-card{border:1px solid #e8e5dc;border-radius:12px;padding:16px;margin:14px 0}
+    .booking-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .booking-card p{margin:7px 0;color:#555;overflow-wrap:anywhere}
+    .status{display:inline-block;padding:5px 10px;border-radius:20px;background:#f3ead6;color:#775b22;font-size:13px}
+    .receipt-link{display:inline-block;margin-top:8px;color:#8b6b2d;font-weight:bold}
+    .admin-message{padding:12px;border-radius:8px;background:#f7f4ed;color:#594b2c;margin:12px 0;white-space:pre-wrap}
+    .empty{padding:24px;text-align:center;color:#777}
+    [hidden]{display:none!important}
   </style>
 </head>
 <body>
   <main class="admin-page">
-    <header class="admin-header">
-      <div>
-        <h1>لوحة إدارة فندق النخبة</h1>
-        <p>إدارة الغرف وطلبات الحجز</p>
-      </div>
-      <a href="index.html" class="admin-btn secondary">العودة للموقع</a>
+    <header class="admin-top">
+      <div><h1>لوحة إدارة فندق النخبة</h1><p>متابعة الحجوزات ووصولات الدفع</p></div>
+      <a href="index.html" class="admin-btn">العودة إلى الموقع</a>
     </header>
 
-    <section class="admin-panel">
-      <h2 id="formTitle">إضافة غرفة جديدة</h2>
-      <form id="roomForm" class="admin-form">
-        <input id="roomName" type="text" placeholder="اسم الغرفة" required>
-        <input id="roomPrice" type="number" min="1" placeholder="السعر بالدينار الجزائري" required>
-        <input id="roomImage" type="url" placeholder="رابط صورة الغرفة">
-        <textarea id="roomDescription" rows="3" placeholder="وصف الغرفة"></textarea>
-        <button class="admin-btn" type="submit" id="saveRoom">إضافة الغرفة</button>
-        <button class="admin-btn secondary" type="button" id="cancelEdit" hidden>إلغاء التعديل</button>
+    <section class="admin-panel admin-login" id="loginPanel">
+      <h2>دخول المدير</h2>
+      <form id="loginForm">
+        <label for="adminEmail">البريد الإلكتروني</label>
+        <input id="adminEmail" type="email" autocomplete="username" required>
+        <label for="adminPassword">كلمة المرور</label>
+        <input id="adminPassword" type="password" autocomplete="current-password" required>
+        <button class="admin-btn gold" id="loginButton" type="submit">تسجيل الدخول</button>
       </form>
+      <p class="admin-message" id="loginMessage" role="status" aria-live="polite">استعمل حساب المدير الذي أنشأته في Supabase.</p>
     </section>
 
-    <section class="admin-panel">
-      <h2>الغرف الحالية</h2>
-      <div id="adminRooms"></div>
-    </section>
-
-    <section class="admin-panel">
-      <h2>طلبات الحجز</h2>
-      <div id="adminBookings"></div>
+    <section id="dashboard" hidden>
+      <div class="admin-top">
+        <h2>الحجوزات المسجلة</h2>
+        <button class="admin-btn" id="refreshButton" type="button">تحديث القائمة</button>
+      </div>
+      <p class="admin-message" id="dashboardMessage" role="status" aria-live="polite"></p>
+      <div id="bookingList"></div>
+      <button class="admin-btn" id="logoutButton" type="button">تسجيل الخروج</button>
     </section>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const defaultRooms = [
-      {id:1,name:"الغرفة الكلاسيكية",price:8000,image:"",description:"غرفة مريحة بإطلالة جميلة."},
-      {id:2,name:"الجناح التنفيذي",price:14000,image:"",description:"جناح فاخر بمساحة واسعة."},
-      {id:3,name:"الجناح العائلي",price:18000,image:"",description:"مساحة مناسبة للعائلات."}
-    ];
+    const SUPABASE_URL = "https://dvmgaanyxjkzevjiljip.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_UVTrhOZfE5WBAwSvEDN9rw_EP-nTJlW";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-    let rooms = JSON.parse(localStorage.getItem("eliteRooms") || "null") || defaultRooms;
-    let bookings = JSON.parse(localStorage.getItem("eliteBookings") || "[]");
-    let editingId = null;
+    const loginPanel = document.getElementById("loginPanel");
+    const dashboard = document.getElementById("dashboard");
+    const loginMessage = document.getElementById("loginMessage");
+    const dashboardMessage = document.getElementById("dashboardMessage");
+    const bookingList = document.getElementById("bookingList");
 
-    const roomForm = document.getElementById("roomForm");
-    const adminRooms = document.getElementById("adminRooms");
-    const adminBookings = document.getElementById("adminBookings");
-
-    function saveData(){
-      localStorage.setItem("eliteRooms", JSON.stringify(rooms));
+    function safe(value) {
+      return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+      }[c]));
+    }
+    function dateText(value) {
+      if (!value) return "—";
+      return safe(new Date(value + (String(value).length === 10 ? "T00:00:00" : "")).toLocaleDateString("ar-DZ"));
+    }
+    function showLogin(message) {
+      loginPanel.hidden = false;
+      dashboard.hidden = true;
+      if (message) loginMessage.textContent = message;
     }
 
-    function safeText(value){
-      return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
-      }[char]));
+    async function verifyAdmin() {
+      const { data: { user }, error } = await db.auth.getUser();
+      if (error || !user) { showLogin(); return false; }
+      const { data: profile, error: profileError } = await db
+        .from("profiles").select("role").eq("id", user.id).maybeSingle();
+      if (profileError || !profile || profile.role !== "admin") {
+        await db.auth.signOut();
+        showLogin("هذا الحساب ليس لديه صلاحية المدير. تحقق من حساب المدير في Supabase.");
+        return false;
+      }
+      loginPanel.hidden = true;
+      dashboard.hidden = false;
+      return true;
     }
 
-    function renderRooms(){
-      if(!rooms.length){
-        adminRooms.innerHTML = '<p class="empty-message">لا توجد غرف حالياً.</p>';
+    async function loadBookings() {
+      dashboardMessage.textContent = "جارٍ تحميل الحجوزات...";
+      bookingList.innerHTML = "";
+      const [bookingResult, paymentResult, roomResult] = await Promise.all([
+        db.from("bookings").select("*").order("created_at", { ascending: false }),
+        db.from("payments").select("*").order("created_at", { ascending: false }),
+        db.from("rooms").select("id,name")
+      ]);
+      if (bookingResult.error) {
+        dashboardMessage.textContent = "تعذر تحميل الحجوزات: " + bookingResult.error.message;
         return;
       }
-
-      adminRooms.innerHTML = rooms.map(room => `
-        <div class="admin-room">
-          <div>
-            <strong>${safeText(room.name)}</strong>
-            <p>${Number(room.price).toLocaleString("ar-DZ")} دج لليلة</p>
-            <p>${safeText(room.description)}</p>
-          </div>
-          <div class="admin-actions">
-            <button class="admin-btn secondary" onclick="editRoom(${Number(room.id)})">تعديل</button>
-            <button class="admin-btn danger" onclick="deleteRoom(${Number(room.id)})">حذف</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function renderBookings(){
-      if(!bookings.length){
-        adminBookings.innerHTML = '<p class="empty-message">لا توجد طلبات حجز مسجلة على هذا المتصفح.</p>';
+      if (paymentResult.error) {
+        dashboardMessage.textContent = "تعذر تحميل وصولات الدفع: " + paymentResult.error.message;
         return;
       }
-
-      adminBookings.innerHTML = bookings.map(booking => `
-        <div class="admin-room">
-          <div>
-            <strong>${safeText(booking.name || "بدون اسم")}</strong>
-            <p>الوصول: ${safeText(booking.checkin || "-")} | المغادرة: ${safeText(booking.checkout || "-")}</p>
-            <p>عدد الأشخاص: ${safeText(booking.guests || "-")}</p>
-          </div>
-        </div>
-      `).join("");
+      const rooms = new Map((roomResult.data || []).map(r => [r.id, r.name]));
+      const paymentsByBooking = new Map();
+      for (const payment of paymentResult.data || []) {
+        if (!paymentsByBooking.has(payment.booking_id)) paymentsByBooking.set(payment.booking_id, []);
+        paymentsByBooking.get(payment.booking_id).push(payment);
+      }
+      const bookings = bookingResult.data || [];
+      if (!bookings.length) {
+        bookingList.innerHTML = '<div class="admin-panel empty">لا توجد حجوزات مسجلة حتى الآن.</div>';
+        dashboardMessage.textContent = "تم الاتصال بقاعدة البيانات بنجاح.";
+        return;
+      }
+      const cards = await Promise.all(bookings.map(async booking => {
+        const payments = paymentsByBooking.get(booking.id) || [];
+        const receiptLinks = await Promise.all(payments.map(async payment => {
+          if (!payment.receipt_path) return '<p>لا يوجد مسار لوصل الدفع.</p>';
+          const { data, error } = await db.storage.from("hotel-payment-receipts")
+            .createSignedUrl(payment.receipt_path, 300);
+          if (error || !data?.signedUrl) return '<p>تعذر فتح صورة الوصل؛ تحقق من صلاحيات التخزين.</p>';
+          return '<a class="receipt-link" href="' + safe(data.signedUrl) + '" target="_blank" rel="noopener">عرض صورة وصل الدفع</a>';
+        }));
+        return '<article class="booking-card">' +
+          '<div class="booking-head"><strong>' + safe(booking.guest_name || "بدون اسم") + '</strong>' +
+          '<span class="status">الحجز: ' + safe(booking.status) + ' | الدفع: ' + safe(booking.payment_status) + '</span></div>' +
+          '<p>الغرفة: ' + safe(rooms.get(booking.room_id) || "غير محددة") + '</p>' +
+          '<p>الهاتف: ' + safe(booking.phone) + ' | البريد: ' + safe(booking.email || "غير مذكور") + '</p>' +
+          '<p>الوصول: ' + dateText(booking.check_in) + ' | المغادرة: ' + dateText(booking.check_out) + '</p>' +
+          '<p>عدد الأشخاص: ' + safe(booking.guests) + ' | المبلغ: ' + safe(booking.total_amount) + ' دج</p>' +
+          '<p>تاريخ الطلب: ' + safe(new Date(booking.created_at).toLocaleString("ar-DZ")) + '</p>' +
+          (receiptLinks.length ? '<div>' + receiptLinks.join("<br>") + '</div>' : '<p>لم يرسل الزبون وصل الدفع بعد.</p>') +
+          '</article>';
+      }));
+      bookingList.innerHTML = cards.join("");
+      dashboardMessage.textContent = "تم تحميل " + bookings.length + " حجز/حجوزات من Supabase. هذه النسخة للعرض والمراجعة فقط.";
     }
 
-    roomForm.addEventListener("submit", function(event){
+    document.getElementById("loginForm").addEventListener("submit", async event => {
       event.preventDefault();
-
-      const room = {
-        id: editingId || Date.now(),
-        name: document.getElementById("roomName").value.trim(),
-        price: Number(document.getElementById("roomPrice").value),
-        image: document.getElementById("roomImage").value.trim(),
-        description: document.getElementById("roomDescription").value.trim()
-      };
-
-      if(!room.name || room.price <= 0){
-        alert("يرجى إدخال اسم الغرفة وسعر صحيح.");
+      const button = document.getElementById("loginButton");
+      button.disabled = true;
+      loginMessage.textContent = "جارٍ التحقق من الحساب...";
+      const { error } = await db.auth.signInWithPassword({
+        email: document.getElementById("adminEmail").value.trim(),
+        password: document.getElementById("adminPassword").value
+      });
+      button.disabled = false;
+      if (error) {
+        loginMessage.textContent = "تعذر تسجيل الدخول: " + error.message;
         return;
       }
-
-      if(editingId){
-        rooms = rooms.map(item => item.id === editingId ? room : item);
-      }else{
-        rooms.push(room);
-      }
-
-      saveData();
-      roomForm.reset();
-      editingId = null;
-      document.getElementById("formTitle").textContent = "إضافة غرفة جديدة";
-      document.getElementById("saveRoom").textContent = "إضافة الغرفة";
-      document.getElementById("cancelEdit").hidden = true;
-      renderRooms();
-      alert("تم حفظ الغرفة.");
+      if (await verifyAdmin()) await loadBookings();
     });
 
-    function editRoom(id){
-      const room = rooms.find(item => item.id === id);
-      if(!room) return;
-
-      editingId = id;
-      document.getElementById("roomName").value = room.name;
-      document.getElementById("roomPrice").value = room.price;
-      document.getElementById("roomImage").value = room.image || "";
-      document.getElementById("roomDescription").value = room.description || "";
-      document.getElementById("formTitle").textContent = "تعديل الغرفة";
-      document.getElementById("saveRoom").textContent = "حفظ التعديلات";
-      document.getElementById("cancelEdit").hidden = false;
-      window.scrollTo({top:0,behavior:"smooth"});
-    }
-
-    function deleteRoom(id){
-      if(!confirm("هل تريد حذف هذه الغرفة؟")) return;
-      rooms = rooms.filter(room => room.id !== id);
-      saveData();
-      renderRooms();
-    }
-
-    document.getElementById("cancelEdit").addEventListener("click", function(){
-      editingId = null;
-      roomForm.reset();
-      document.getElementById("formTitle").textContent = "إضافة غرفة جديدة";
-      document.getElementById("saveRoom").textContent = "إضافة الغرفة";
-      this.hidden = true;
+    document.getElementById("refreshButton").addEventListener("click", loadBookings);
+    document.getElementById("logoutButton").addEventListener("click", async () => {
+      await db.auth.signOut();
+      showLogin("تم تسجيل الخروج.");
     });
 
-    renderRooms();
-    renderBookings();
+    (async function init() {
+      if (await verifyAdmin()) await loadBookings();
+    })();
   </script>
 </body>
 </html>
