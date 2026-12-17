@@ -720,3 +720,53 @@ footer {
     flex-wrap: wrap;
   }
 }
+
+
+/* نموذج رفع وصل الدفع */
+.receipt-upload-section {
+  max-width: 760px;
+  margin: 28px auto 8px;
+  padding: 24px;
+  background: #f5f2eb;
+  border: 1px solid #dfd5c3;
+}
+.receipt-upload-section[hidden] {
+  display: none;
+}
+.receipt-upload-section h3 {
+  margin: 0 0 8px;
+  color: var(--green);
+  font: 26px Amiri, serif;
+}
+.receipt-upload-section > p {
+  color: #68736d;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.receipt-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+.receipt-form label {
+  font-size: 12px;
+  color: #68736d;
+}
+.receipt-form input[type="file"] {
+  width: 100%;
+  padding: 12px;
+  background: #fffdf8;
+  border: 1px solid #e7e1d5;
+  font: inherit;
+}
+.receipt-form .btn {
+  justify-self: start;
+}
+@media (max-width: 650px) {
+  .receipt-upload-section {
+    padding: 18px;
+  }
+  .receipt-form .btn {
+    width: 100%;
+  }
+}
