@@ -44,6 +44,18 @@
       <p class="admin-message" id="loginMessage" role="status" aria-live="polite">استعمل حساب المدير الذي أنشأته في Supabase.</p>
     </section>
 
+    <section class="admin-panel admin-login" id="recoveryPanel" hidden>
+      <h2>تعيين كلمة مرور جديدة</h2>
+      <form id="recoveryForm">
+        <label for="newAdminPassword">كلمة المرور الجديدة</label>
+        <input id="newAdminPassword" type="password" minlength="8" autocomplete="new-password" required>
+        <label for="confirmAdminPassword">تأكيد كلمة المرور</label>
+        <input id="confirmAdminPassword" type="password" minlength="8" autocomplete="new-password" required>
+        <button class="admin-btn gold" id="recoveryButton" type="submit">حفظ كلمة المرور</button>
+      </form>
+      <p class="admin-message" id="recoveryMessage" role="status" aria-live="polite">أدخل كلمة مرور جديدة لحساب المدير.</p>
+    </section>
+
     <section id="dashboard" hidden>
       <div class="admin-top">
         <h2>الحجوزات المسجلة</h2>
@@ -81,6 +93,22 @@
       dashboard.hidden = true;
       if (message) loginMessage.textContent = message;
     }
+
+    const recoveryPanel = document.getElementById("recoveryPanel");
+    const recoveryMessage = document.getElementById("recoveryMessage");
+
+    function showRecovery(message) {
+      loginPanel.hidden = true;
+      dashboard.hidden = true;
+      recoveryPanel.hidden = false;
+      if (message) recoveryMessage.textContent = message;
+    }
+
+    db.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") {
+        showRecovery("أدخل كلمة مرور جديدة لحساب المدير.");
+      }
+    });
 
     async function verifyAdmin() {
       const { data: { user }, error } = await db.auth.getUser();
@@ -164,6 +192,32 @@
         return;
       }
       if (await verifyAdmin()) await loadBookings();
+    });
+
+    document.getElementById("recoveryForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const password = document.getElementById("newAdminPassword").value;
+      const confirmation = document.getElementById("confirmAdminPassword").value;
+      const button = document.getElementById("recoveryButton");
+      if (password.length < 8) {
+        recoveryMessage.textContent = "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.";
+        return;
+      }
+      if (password !== confirmation) {
+        recoveryMessage.textContent = "كلمتا المرور غير متطابقتين.";
+        return;
+      }
+      button.disabled = true;
+      recoveryMessage.textContent = "جارٍ حفظ كلمة المرور...";
+      const { error } = await db.auth.updateUser({ password });
+      button.disabled = false;
+      if (error) {
+        recoveryMessage.textContent = "تعذر حفظ كلمة المرور: " + error.message;
+        return;
+      }
+      await db.auth.signOut();
+      recoveryPanel.hidden = true;
+      showLogin("تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول.");
     });
 
     document.getElementById("refreshButton").addEventListener("click", loadBookings);
